@@ -1,0 +1,6 @@
+id=tricky_store
+name=RKP TrickyStore All-in-One
+version=v1.0.0
+versionCode=100
+author=AndreGamaliel (Yasvara rkp_ta + TrickyStoreOSS v3.1.0)
+description=All-in-one Qualcomm RKP CSR v2 auto-keybox provisioner + TrickyStoreOSS v3.1.0 + boot-state prop spoof + KSU WebUI. 1-click Strong Integrity without separate modules.

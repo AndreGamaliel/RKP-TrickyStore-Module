@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>RKP TrickyStore All-in-One</title>
+<style>
+  :root {
+    --bg: #0f1115;
+    --card: #171a21;
+    --card-border: #252a34;
+    --text: #e8ecf1;
+    --muted: #8b95a7;
+    --accent: #4f8cff;
+    --accent-hover: #3b78eb;
+    --ok: #22c55e;
+    --ok-bg: rgba(34, 197, 94, 0.14);
+    --warn: #f59e0b;
+    --warn-bg: rgba(245, 158, 11, 0.14);
+    --err: #ef4444;
+    --err-bg: rgba(239, 68, 68, 0.14);
+    --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    margin: 0;
+    padding: 16px 14px 40px;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    font-size: 14px;
+    line-height: 1.45;
+  }
+  .wrap { max-width: 640px; margin: 0 auto; }
+  header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 14px;
+  }
+  h1 { font-size: 19px; margin: 0; font-weight: 700; letter-spacing: -0.2px; }
+  .sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--card-border);
+    border-radius: 14px;
+    padding: 14px;
+    margin-bottom: 12px;
+  }
+  .card-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 10px;
+  }
+  .card-title { font-size: 13px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.6px; color: var(--muted); }
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.4px;
+  }
+  .pill.ok { color: var(--ok); background: var(--ok-bg); }
+  .pill.warn { color: var(--warn); background: var(--warn-bg); }
+  .pill.err { color: var(--err); background: var(--err-bg); }
+  .kv-grid {
+    display: grid;
+    grid-template-columns: 110px 1fr;
+    gap: 6px 10px;
+    font-size: 13px;
+  }
+  .k { color: var(--muted); }
+  .v { color: var(--text); word-break: break-word; font-family: var(--mono); font-size: 12px; }
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    border: none;
+    border-radius: 10px;
+    padding: 10px 14px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: opacity 0.15s, background 0.15s;
+  }
+  .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+  .btn-primary {
+    width: 100%;
+    padding: 13px 16px;
+    font-size: 15px;
+    background: var(--accent);
+    color: #fff;
+    margin-top: 12px;
+  }
+  .btn-primary:active { background: var(--accent-hover); }
+  .btn-ghost {
+    background: #232834;
+    color: var(--text);
+    padding: 7px 11px;
+    font-size: 12px;
+  }
+  .btn-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+  .toggle-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 0;
+    border-top: 1px solid var(--card-border);
+  }
+  .toggle-row:first-of-type { border-top: none; padding-top: 2px; }
+  .toggle-label { font-weight: 600; font-size: 13px; }
+  .toggle-desc { font-size: 11px; color: var(--muted); margin-top: 2px; }
+  .switch {
+    position: relative;
+    width: 44px;
+    height: 24px;
+    flex-shrink: 0;
+    margin-left: 12px;
+  }
+  .switch input { opacity: 0; width: 0; height: 0; }
+  .slider {
+    position: absolute; inset: 0;
+    background: #303746;
+    border-radius: 24px;
+    transition: 0.2s;
+    cursor: pointer;
+  }
+  .slider:before {
+    content: "";
+    position: absolute;
+    height: 18px; width: 18px;
+    left: 3px; bottom: 3px;
+    background: #fff;
+    border-radius: 50%;
+    transition: 0.2s;
+  }
+  input:checked + .slider { background: var(--accent); }
+  input:checked + .slider:before { transform: translateX(20px); }
+  textarea {
+    width: 100%;
+    min-height: 130px;
+    background: #0c0e12;
+    color: #dbe4f3;
+    border: 1px solid var(--card-border);
+    border-radius: 10px;
+    padding: 10px;
+    font-family: var(--mono);
+    font-size: 12px;
+    resize: vertical;
+  }
+  pre.console {
+    margin: 10px 0 0;
+    padding: 10px;
+    background: #0c0e12;
+    border: 1px solid var(--card-border);
+    border-radius: 10px;
+    font-family: var(--mono);
+    font-size: 11px;
+    color: #c7d2e3;
+    white-space: pre-wrap;
+    word-break: break-word;
+    max-height: 200px;
+    overflow-y: auto;
+  }
+  .toast {
+    position: fixed;
+    left: 50%;
+    bottom: 18px;
+    transform: translateX(-50%);
+    background: #232834;
+    border: 1px solid #384152;
+    color: #fff;
+    padding: 9px 16px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s;
+    z-index: 99;
+  }
+  .toast.show { opacity: 1; }
+  .banner-err {
+    display: none;
+    background: var(--err-bg);
+    border: 1px solid rgba(239, 68, 68, 0.35);
+    color: #fca5a5;
+    padding: 10px 12px;
+    border-radius: 10px;
+    font-size: 12px;
+    margin-bottom: 12px;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>RKP TrickyStore</h1>
+      <div class="sub">All-in-One Qualcomm RKP + TrickyStoreOSS v3.1.0</div>
+    </div>
+    <button class="btn btn-ghost" id="btnRefresh" onclick="refreshAll()">Refresh</button>
+  </header>
+
+  <div id="envBanner" class="banner-err"></div>
+
+  <!-- Keybox & Daemon Status -->
+  <section class="card">
+    <div class="card-head">
+      <span class="card-title">Attestation Status</span>
+      <span id="statusPill" class="pill warn">LOADING</span>
+    </div>
+    <div class="kv-grid">
+      <div class="k">Keybox Type</div><div class="v" id="stDeviceId">-</div>
+      <div class="k">Certificates</div><div class="v" id="stCerts">-</div>
+      <div class="k">Valid Until</div><div class="v" id="stValidTo">-</div>
+      <div class="k">Issuer</div><div class="v" id="stIssuer">-</div>
+      <div class="k">Daemon</div><div class="v" id="stDaemon">-</div>
+      <div class="k">Boot Props</div><div class="v" id="stProps">-</div>
+    </div>
+    <button class="btn btn-primary" id="btnGenerate" onclick="generateRkp()">
+      Generate Google RKP Keybox
+    </button>
+    <pre class="console" id="genOutput" style="display:none;"></pre>
+  </section>
+
+  <!-- Settings Toggles -->
+  <section class="card">
+    <div class="card-head">
+      <span class="card-title">Module Options</span>
+    </div>
+    <div class="toggle-row">
+      <div>
+        <div class="toggle-label">Boot-State Prop Spoof</div>
+        <div class="toggle-desc">Spoofs verifiedbootstate=green, flash.locked=1, vbmeta=locked</div>
+      </div>
+      <label class="switch">
+        <input type="checkbox" id="chkPropSpoof" onchange="togglePropSpoof(this.checked)">
+        <span class="slider"></span>
+      </label>
+    </div>
+    <div class="toggle-row">
+      <div>
+        <div class="toggle-label">Protect Manual Keybox</div>
+        <div class="toggle-desc">Skip 6-hour auto RKP renewal (.manual_keybox)</div>
+      </div>
+      <label class="switch">
+        <input type="checkbox" id="chkManualKb" onchange="toggleManualKb(this.checked)">
+        <span class="slider"></span>
+      </label>
+    </div>
+  </section>
+
+  <!-- target.txt Editor -->
+  <section class="card">
+    <div class="card-head">
+      <span class="card-title">target.txt</span>
+      <span class="sub">Append ! for generate mode</span>
+    </div>
+    <textarea id="txtTarget" spellcheck="false" placeholder="com.google.android.gms!"></textarea>
+    <div class="btn-row">
+      <button class="btn btn-ghost" onclick="saveTarget()">Save target.txt</button>
+      <button class="btn btn-ghost" onclick="resetDefaultTarget()">Reset Default (!)</button>
+    </div>
+  </section>
+
+  <!-- security_patch.txt Editor -->
+  <section class="card">
+    <div class="card-head">
+      <span class="card-title">security_patch.txt</span>
+      <span class="sub">Optional TrickyStoreOSS override</span>
+    </div>
+    <textarea id="txtPatch" style="min-height:76px;" spellcheck="false" placeholder="Leave empty or use e.g. all=prop"></textarea>
+    <div class="btn-row">
+      <button class="btn btn-ghost" onclick="savePatch()">Save security_patch.txt</button>
+      <button class="btn btn-ghost" onclick="setPatchProp()">Preset: all=prop</button>
+      <button class="btn btn-ghost" onclick="clearPatch()">Remove File</button>
+    </div>
+  </section>
+
+  <!-- Activity Log -->
+  <section class="card">
+    <div class="card-head">
+      <span class="card-title">RKP Provisioner Log</span>
+      <button class="btn btn-ghost" onclick="clearLog()">Clear</button>
+    </div>
+    <pre class="console" id="logBox">(empty)</pre>
+  </section>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const MODDIR = '/data/adb/modules/tricky_store';
+const CFGDIR = '/data/adb/tricky_store';
+const RKP_CMD = `/system/bin/app_process64 -Djava.class.path="${MODDIR}/rkp_provisioner.dex" "${MODDIR}" RkpProvisioner`;
+
+const DEFAULT_TARGET = [
+  '# Google Play Integrity & GMS (! = generate certificate mode using RKP keybox)',
+  'com.google.android.gms!',
+  'com.android.vending!',
+  'com.google.android.gsf!',
+  '',
+  '# Key Attestation apps',
+  'io.github.vvb2060.keyattestation!',
+  'io.github.qwq233.keyattestation!',
+  '',
+  '# Environment & Integrity Test apps',
+  'io.github.vvb2060.mahoshojo!',
+  'icu.nullptr.nativetest!',
+  'com.android.nativetest!',
+  'com.reveny.nativecheck!',
+  'com.zhenxi.hunter!',
+  'luna.safe.luna!',
+  'io.liankong.riskdetector!',
+  'com.studio.duckdetector!',
+  'com.eltavine.duckdetector!'
+].join('\n') + '\n';
+
+function toast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(window._toastTimer);
+  window._toastTimer = setTimeout(() => el.classList.remove('show'), 2400);
+}
+
+function toBase64(str) {
+  return btoa(unescape(encodeURIComponent(str)));
+}
+
+function ksuExec(cmd) {
+  return new Promise((resolve, reject) => {
+    if (typeof window.ksu === 'undefined' || typeof window.ksu.exec !== 'function') {
+      reject(new Error('KernelSU WebUI API (window.ksu.exec) not found. Open this inside KernelSU-Next / KSU WebUI.'));
+      return;
+    }
+    const cb = 'ksu_cb_' + Date.now() + '_' + Math.floor(Math.random() * 1e6);
+    window[cb] = (errno, stdout, stderr) => {
+      delete window[cb];
+      resolve({ errno: Number(errno), stdout: stdout || '', stderr: stderr || '' });
+    };
+    try {
+      window.ksu.exec(cmd, '{}', cb);
+    } catch (e) {
+      delete window[cb];
+      reject(e);
+    }
+  });
+}
+
+async function refreshAll() {
+  const banner = document.getElementById('envBanner');
+  try {
+    // 1. Keybox JSON status
+    const stRes = await ksuExec(`${RKP_CMD} status-json "${MODDIR}/bin/rkp_ta" "${CFGDIR}/keybox.xml"`);
+    banner.style.display = 'none';
+    let info = { exists: false, state: 'error', deviceId: '', certCount: 0, issuer: '', notAfter: '', remainingHours: 0 };
+    try {
+      const line = stRes.stdout.trim().split('\n').pop() || '{}';
+      info = JSON.parse(line);
+    } catch (_) {}
+
+    const pill = document.getElementById('statusPill');
+    if (info.state === 'valid' && info.deviceId === 'RKP-TrickyStore') {
+      pill.textContent = 'RKP VALID';
+      pill.className = 'pill ok';
+    } else if (info.state === 'expiring' && info.deviceId === 'RKP-TrickyStore') {
+      pill.textContent = 'EXPIRING SOON';
+      pill.className = 'pill warn';
+    } else if (info.state === 'valid') {
+      pill.textContent = 'CUSTOM / AOSP';
+      pill.className = 'pill warn';
+    } else {
+      pill.textContent = (info.state || 'MISSING').toUpperCase();
+      pill.className = 'pill err';
+    }
+
+    document.getElementById('stDeviceId').textContent = info.deviceId || '(none)';
+    document.getElementById('stCerts').textContent = String(info.certCount || 0);
+    document.getElementById('stValidTo').textContent = info.notAfter ? `${info.notAfter} (${info.remainingHours}h)` : '-';
+    document.getElementById('stIssuer').textContent = info.issuer || '-';
+
+    // 2. Daemon, props, flags
+    const sysCmd = [
+      'pid=$(pgrep -f TrickyStoreOSS | head -n 1)',
+      'vb=$(getprop ro.boot.verifiedbootstate)',
+      'lk=$(getprop ro.boot.flash.locked)',
+      'np=$([ -f /data/adb/tricky_store/.no_prop_spoof ] && echo 1 || echo 0)',
+      'mk=$([ -f /data/adb/tricky_store/.manual_keybox ] && echo 1 || echo 0)',
+      'printf "%s|%s|%s|%s|%s" "$pid" "$vb" "$lk" "$np" "$mk"'
+    ].join('; ');
+    const sysRes = await ksuExec(sysCmd);
+    const [pid, vb, lk, np, mk] = (sysRes.stdout || '').trim().split('|');
+    document.getElementById('stDaemon').textContent = pid ? `Running (PID ${pid})` : 'Stopped';
+    document.getElementById('stProps').textContent = `boot=${vb || '?'} locked=${lk || '?'}`;
+    document.getElementById('chkPropSpoof').checked = (np !== '1');
+    document.getElementById('chkManualKb').checked = (mk === '1');
+
+    // 3. target.txt & security_patch.txt & rkp.log
+    const tRes = await ksuExec(`cat "${CFGDIR}/target.txt" 2>/dev/null || true`);
+    document.getElementById('txtTarget').value = tRes.stdout;
+
+    const pRes = await ksuExec(`cat "${CFGDIR}/security_patch.txt" 2>/dev/null || true`);
+    document.getElementById('txtPatch').value = pRes.stdout;
+
+    const lRes = await ksuExec(`tail -n 30 "${CFGDIR}/rkp.log" 2>/dev/null || true`);
+    document.getElementById('logBox').textContent = lRes.stdout.trim() || '(no logs yet)';
+  } catch (err) {
+    banner.textContent = err.message || String(err);
+    banner.style.display = 'block';
+    document.getElementById('statusPill').textContent = 'NO KSU API';
+    document.getElementById('statusPill').className = 'pill err';
+  }
+}
+
+async function generateRkp() {
+  const btn = document.getElementById('btnGenerate');
+  const out = document.getElementById('genOutput');
+  btn.disabled = true;
+  btn.textContent = 'Generating Google RKP Keybox...';
+  out.style.display = 'block';
+  out.textContent = 'Contacting Qualcomm KeyMint TA & Google RKP servers...';
+  try {
+    const res = await ksuExec(`sh "${MODDIR}/action.sh"`);
+    out.textContent = (res.stdout + (res.stderr ? '\n' + res.stderr : '')).trim();
+    if (res.errno === 0) {
+      toast('RKP Keybox generated!');
+    } else {
+      toast(`Failed (exit ${res.errno})`);
+    }
+    await refreshAll();
+  } catch (err) {
+    out.textContent = String(err);
+    toast('Error running action.sh');
+  } finally {
+    btn.disabled = false;
+    btn.textContent = 'Generate Google RKP Keybox';
+  }
+}
+
+async function togglePropSpoof(enabled) {
+  try {
+    if (enabled) {
+      await ksuExec(`rm -f "${CFGDIR}/.no_prop_spoof" && sh "${MODDIR}/post-fs-data.sh"`);
+      toast('Boot-state prop spoof enabled & applied');
+    } else {
+      await ksuExec(`touch "${CFGDIR}/.no_prop_spoof"`);
+      toast('Boot-state prop spoof disabled (reboot to restore)');
+    }
+    await refreshAll();
+  } catch (e) {
+    toast('Failed to update setting');
+  }
+}
+
+async function toggleManualKb(enabled) {
+  try {
+    if (enabled) {
+      await ksuExec(`touch "${CFGDIR}/.manual_keybox"`);
+      toast('Auto-renewal paused (.manual_keybox)');
+    } else {
+      await ksuExec(`rm -f "${CFGDIR}/.manual_keybox"`);
+      toast('Auto-renewal enabled');
+    }
+  } catch (e) {
+    toast('Failed to update setting');
+  }
+}
+
+async function saveTarget() {
+  const b64 = toBase64(document.getElementById('txtTarget').value);
+  const res = await ksuExec(`mkdir -p "${CFGDIR}" && printf '%s' '${b64}' | base64 -d > "${CFGDIR}/target.txt"`);
+  toast(res.errno === 0 ? 'Saved target.txt' : 'Failed to save target.txt');
+}
+
+function resetDefaultTarget() {
+  document.getElementById('txtTarget').value = DEFAULT_TARGET;
+  saveTarget();
+}
+
+async function savePatch() {
+  const val = document.getElementById('txtPatch').value.trim();
+  if (!val) {
+    await clearPatch();
+    return;
+  }
+  const b64 = toBase64(val + '\n');
+  const res = await ksuExec(`mkdir -p "${CFGDIR}" && printf '%s' '${b64}' | base64 -d > "${CFGDIR}/security_patch.txt"`);
+  toast(res.errno === 0 ? 'Saved security_patch.txt' : 'Failed to save security_patch.txt');
+}
+
+function setPatchProp() {
+  document.getElementById('txtPatch').value = 'all=prop\n';
+  savePatch();
+}
+
+async function clearPatch() {
+  await ksuExec(`rm -f "${CFGDIR}/security_patch.txt"`);
+  document.getElementById('txtPatch').value = '';
+  toast('Removed security_patch.txt');
+}
+
+async function clearLog() {
+  await ksuExec(`: > "${CFGDIR}/rkp.log"`);
+  document.getElementById('logBox').textContent = '(no logs yet)';
+  toast('Log cleared');
+}
+
+refreshAll();
+</script>
+</body>
+</html>

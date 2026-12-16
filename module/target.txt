@@ -1,0 +1,19 @@
+# Google Play Integrity & GMS (! = generate certificate mode using RKP keybox)
+com.google.android.gms!
+com.android.vending!
+com.google.android.gsf!
+
+# Key Attestation apps
+io.github.vvb2060.keyattestation!
+io.github.qwq233.keyattestation!
+
+# Environment & Integrity Test apps
+io.github.vvb2060.mahoshojo!
+icu.nullptr.nativetest!
+com.android.nativetest!
+com.reveny.nativecheck!
+com.zhenxi.hunter!
+luna.safe.luna!
+io.liankong.riskdetector!
+com.studio.duckdetector!
+com.eltavine.duckdetector!

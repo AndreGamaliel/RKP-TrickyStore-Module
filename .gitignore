@@ -1,0 +1,7 @@
+/build/
+/dist/
+/rkp-ta/target/
+*.class
+*.dex
+*.zip
+*.sha256
