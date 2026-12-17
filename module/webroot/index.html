@@ -9,6 +9,7 @@
     --bg: #0f1115;
     --card: #171a21;
     --card-border: #252a34;
+    --surface: #0c0e12;
     --text: #e8ecf1;
     --muted: #8b95a7;
     --accent: #4f8cff;
@@ -24,7 +25,7 @@
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   body {
     margin: 0;
-    padding: 16px 14px 40px;
+    padding: 16px 14px 48px;
     background: var(--bg);
     color: var(--text);
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
@@ -51,6 +52,7 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
+    gap: 8px;
     margin-bottom: 10px;
   }
   .card-title { font-size: 13px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.6px; color: var(--muted); }
@@ -69,7 +71,7 @@
   .pill.err { color: var(--err); background: var(--err-bg); }
   .kv-grid {
     display: grid;
-    grid-template-columns: 110px 1fr;
+    grid-template-columns: 104px 1fr;
     gap: 6px 10px;
     font-size: 13px;
   }
@@ -79,10 +81,10 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 8px;
+    gap: 6px;
     border: none;
     border-radius: 10px;
-    padding: 10px 14px;
+    padding: 9px 13px;
     font-size: 13px;
     font-weight: 600;
     cursor: pointer;
@@ -91,8 +93,8 @@
   .btn:disabled { opacity: 0.55; cursor: not-allowed; }
   .btn-primary {
     width: 100%;
-    padding: 13px 16px;
-    font-size: 15px;
+    padding: 12px 16px;
+    font-size: 14px;
     background: var(--accent);
     color: #fff;
     margin-top: 12px;
@@ -101,10 +103,26 @@
   .btn-ghost {
     background: #232834;
     color: var(--text);
-    padding: 7px 11px;
+    padding: 8px 11px;
     font-size: 12px;
   }
-  .btn-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+  .btn-ghost:active { background: #2d3444; }
+  .btn-danger {
+    background: var(--err-bg);
+    color: #fca5a5;
+    border: 1px solid rgba(239, 68, 68, 0.28);
+    padding: 8px 11px;
+    font-size: 12px;
+  }
+  .btn-ok {
+    background: var(--ok-bg);
+    color: #86efac;
+    border: 1px solid rgba(34, 197, 94, 0.28);
+    padding: 8px 12px;
+    font-size: 12px;
+  }
+  .btn-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 9px; }
+  .btn-grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-top: 8px; }
   .toggle-row {
     display: flex;
     align-items: center;
@@ -141,22 +159,21 @@
   }
   input:checked + .slider { background: var(--accent); }
   input:checked + .slider:before { transform: translateX(20px); }
-  textarea {
+  input[type="text"], textarea {
     width: 100%;
-    min-height: 130px;
-    background: #0c0e12;
+    background: var(--surface);
     color: #dbe4f3;
     border: 1px solid var(--card-border);
     border-radius: 10px;
-    padding: 10px;
+    padding: 9px 11px;
     font-family: var(--mono);
     font-size: 12px;
-    resize: vertical;
   }
+  textarea { min-height: 120px; resize: vertical; }
   pre.console {
     margin: 10px 0 0;
     padding: 10px;
-    background: #0c0e12;
+    background: var(--surface);
     border: 1px solid var(--card-border);
     border-radius: 10px;
     font-family: var(--mono);
@@ -164,9 +181,106 @@
     color: #c7d2e3;
     white-space: pre-wrap;
     word-break: break-word;
-    max-height: 200px;
+    max-height: 190px;
     overflow-y: auto;
   }
+  /* App Picker */
+  .tabs {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 8px;
+    flex-wrap: wrap;
+  }
+  .tab {
+    background: #202530;
+    color: var(--muted);
+    border: 1px solid transparent;
+    border-radius: 999px;
+    padding: 5px 11px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .tab.active {
+    background: rgba(79, 140, 255, 0.18);
+    color: #93c5fd;
+    border-color: rgba(79, 140, 255, 0.45);
+  }
+  .app-list {
+    margin-top: 8px;
+    max-height: 310px;
+    overflow-y: auto;
+    border: 1px solid var(--card-border);
+    border-radius: 10px;
+    background: var(--surface);
+  }
+  .app-row {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 8px 10px;
+    border-bottom: 1px solid #1b1f29;
+  }
+  .app-row:last-child { border-bottom: none; }
+  .app-row input[type="checkbox"] {
+    width: 17px;
+    height: 17px;
+    accent-color: var(--accent);
+    flex-shrink: 0;
+  }
+  .app-meta { flex: 1; min-width: 0; cursor: pointer; }
+  .app-pkg {
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--text);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .tag {
+    display: inline-block;
+    font-size: 10px;
+    font-weight: 700;
+    padding: 1px 6px;
+    border-radius: 5px;
+    letter-spacing: 0.3px;
+  }
+  .tag.usr { background: rgba(79, 140, 255, 0.16); color: #93c5fd; }
+  .tag.sys { background: rgba(139, 149, 167, 0.16); color: #a5b0c2; }
+  .mode-btn {
+    border: 1px solid var(--card-border);
+    background: #1d222d;
+    color: #cbd5e1;
+    border-radius: 7px;
+    padding: 3px 8px;
+    font-family: var(--mono);
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  .mode-btn.gen { border-color: rgba(34, 197, 94, 0.45); color: #86efac; background: rgba(34, 197, 94, 0.12); }
+  .mode-btn.leaf { border-color: rgba(245, 158, 11, 0.45); color: #fcd34d; background: rgba(245, 158, 11, 0.12); }
+  .empty-note { padding: 18px 12px; text-align: center; color: var(--muted); font-size: 12px; }
+  .dl-picker {
+    margin-top: 8px;
+    padding: 10px;
+    background: var(--surface);
+    border: 1px solid var(--card-border);
+    border-radius: 10px;
+    display: none;
+  }
+  .dl-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 6px 0;
+    border-bottom: 1px solid #1b1f29;
+    font-family: var(--mono);
+    font-size: 11px;
+  }
+  .dl-item:last-child { border-bottom: none; }
   .toast {
     position: fixed;
     left: 50%;
@@ -183,6 +297,8 @@
     pointer-events: none;
     transition: opacity 0.2s;
     z-index: 99;
+    max-width: 90vw;
+    text-align: center;
   }
   .toast.show { opacity: 1; }
   .banner-err {
@@ -202,7 +318,7 @@
   <header>
     <div>
       <h1>RKP TrickyStore</h1>
-      <div class="sub">All-in-One Qualcomm RKP + TrickyStoreOSS v3.1.0</div>
+      <div class="sub">v1.1.0 &bull; TrickyStoreOSS v3.1.0 + Qualcomm RKP</div>
     </div>
     <button class="btn btn-ghost" id="btnRefresh" onclick="refreshAll()">Refresh</button>
   </header>
@@ -212,7 +328,7 @@
   <!-- Keybox & Daemon Status -->
   <section class="card">
     <div class="card-head">
-      <span class="card-title">Attestation Status</span>
+      <span class="card-title">Attestation &amp; Keybox</span>
       <span id="statusPill" class="pill warn">LOADING</span>
     </div>
     <div class="kv-grid">
@@ -223,9 +339,31 @@
       <div class="k">Daemon</div><div class="v" id="stDaemon">-</div>
       <div class="k">Boot Props</div><div class="v" id="stProps">-</div>
     </div>
+
     <button class="btn btn-primary" id="btnGenerate" onclick="generateRkp()">
       Generate Google RKP Keybox
     </button>
+
+    <input type="file" id="fileKeybox" accept=".xml,text/xml,application/xml,*/*" style="display:none" onchange="onImportKeyboxFile(event)">
+    <div class="btn-grid-3">
+      <button class="btn btn-ghost" onclick="triggerImportFile()">Import XML</button>
+      <button class="btn btn-ghost" onclick="scanDownloadKeyboxes()">From Download</button>
+      <button class="btn btn-danger" onclick="deleteKeybox()">Delete Keybox</button>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-ghost" onclick="backupKeybox()">Backup to Download</button>
+      <button class="btn btn-ghost" onclick="restartGms()">Restart GMS &amp; Play Store</button>
+    </div>
+
+    <!-- Fallback /sdcard/Download/*.xml picker -->
+    <div class="dl-picker" id="dlPicker">
+      <div class="card-head" style="margin-bottom:6px;">
+        <span class="card-title">XML Files in /sdcard/Download</span>
+        <button class="btn btn-ghost" style="padding:3px 8px;" onclick="closeDlPicker()">Close</button>
+      </div>
+      <div id="dlList"></div>
+    </div>
+
     <pre class="console" id="genOutput" style="display:none;"></pre>
   </section>
 
@@ -247,7 +385,7 @@
     <div class="toggle-row">
       <div>
         <div class="toggle-label">Protect Manual Keybox</div>
-        <div class="toggle-desc">Skip 6-hour auto RKP renewal (.manual_keybox)</div>
+        <div class="toggle-desc">Pause 6-hour auto RKP renewal (.manual_keybox)</div>
       </div>
       <label class="switch">
         <input type="checkbox" id="chkManualKb" onchange="toggleManualKb(this.checked)">
@@ -256,30 +394,52 @@
     </div>
   </section>
 
-  <!-- target.txt Editor -->
+  <!-- Visual App Picker for target.txt -->
   <section class="card">
     <div class="card-head">
-      <span class="card-title">target.txt</span>
-      <span class="sub">Append ! for generate mode</span>
+      <span class="card-title">Target Apps (target.txt)</span>
+      <span id="targetDirtyPill" class="pill warn" style="display:none;">UNSAVED</span>
     </div>
-    <textarea id="txtTarget" spellcheck="false" placeholder="com.google.android.gms!"></textarea>
+
+    <div class="tabs">
+      <button class="tab active" data-tab="selected" onclick="setAppTab('selected')">Selected (<span id="cntSelected">0</span>)</button>
+      <button class="tab" data-tab="user" onclick="setAppTab('user')">User (<span id="cntUser">0</span>)</button>
+      <button class="tab" data-tab="system" onclick="setAppTab('system')">System (<span id="cntSystem">0</span>)</button>
+      <button class="tab" data-tab="all" onclick="setAppTab('all')">All</button>
+    </div>
+
+    <div id="pickerView">
+      <input type="text" id="appSearch" placeholder="Search package name (e.g. bank, gms, vending)..." oninput="renderAppList()">
+      <div class="app-list" id="appList">
+        <div class="empty-note">Loading installed packages...</div>
+      </div>
+    </div>
+
+    <div id="rawView" style="display:none;">
+      <textarea id="txtTarget" spellcheck="false" placeholder="com.google.android.gms!" oninput="markTargetDirty(true)"></textarea>
+    </div>
+
     <div class="btn-row">
-      <button class="btn btn-ghost" onclick="saveTarget()">Save target.txt</button>
-      <button class="btn btn-ghost" onclick="resetDefaultTarget()">Reset Default (!)</button>
+      <button class="btn btn-ok" onclick="saveTarget()">Save target.txt</button>
+      <button class="btn btn-ghost" onclick="addCoreGoogle()">+ Core Google (!)</button>
+      <button class="btn btn-ghost" onclick="selectAllUserApps()">All User (!)</button>
+      <button class="btn btn-ghost" id="btnToggleRaw" onclick="toggleRawTarget()">Raw Editor</button>
     </div>
   </section>
 
   <!-- security_patch.txt Editor -->
   <section class="card">
     <div class="card-head">
-      <span class="card-title">security_patch.txt</span>
-      <span class="sub">Optional TrickyStoreOSS override</span>
+      <span class="card-title">Security Patch (security_patch.txt)</span>
+      <span class="sub" id="todayPreview"></span>
     </div>
-    <textarea id="txtPatch" style="min-height:76px;" spellcheck="false" placeholder="Leave empty or use e.g. all=prop"></textarea>
+    <textarea id="txtPatch" style="min-height:76px;" spellcheck="false" placeholder="Leave empty or tap Use Today below"></textarea>
     <div class="btn-row">
-      <button class="btn btn-ghost" onclick="savePatch()">Save security_patch.txt</button>
-      <button class="btn btn-ghost" onclick="setPatchProp()">Preset: all=prop</button>
-      <button class="btn btn-ghost" onclick="clearPatch()">Remove File</button>
+      <button class="btn btn-ok" onclick="setPatchToday()">Use Today</button>
+      <button class="btn btn-ghost" onclick="setPatchDynamicToday()">Auto Today (Dynamic)</button>
+      <button class="btn btn-ghost" onclick="setPatchDeviceDefault()">Device Default</button>
+      <button class="btn btn-ghost" onclick="savePatch()">Save</button>
+      <button class="btn btn-danger" onclick="clearPatch()">Remove</button>
     </div>
   </section>
 
@@ -300,38 +460,51 @@ const MODDIR = '/data/adb/modules/tricky_store';
 const CFGDIR = '/data/adb/tricky_store';
 const RKP_CMD = `/system/bin/app_process64 -Djava.class.path="${MODDIR}/rkp_provisioner.dex" "${MODDIR}" RkpProvisioner`;
 
-const DEFAULT_TARGET = [
-  '# Google Play Integrity & GMS (! = generate certificate mode using RKP keybox)',
-  'com.google.android.gms!',
-  'com.android.vending!',
-  'com.google.android.gsf!',
-  '',
-  '# Key Attestation apps',
-  'io.github.vvb2060.keyattestation!',
-  'io.github.qwq233.keyattestation!',
-  '',
-  '# Environment & Integrity Test apps',
-  'io.github.vvb2060.mahoshojo!',
-  'icu.nullptr.nativetest!',
-  'com.android.nativetest!',
-  'com.reveny.nativecheck!',
-  'com.zhenxi.hunter!',
-  'luna.safe.luna!',
-  'io.liankong.riskdetector!',
-  'com.studio.duckdetector!',
-  'com.eltavine.duckdetector!'
-].join('\n') + '\n';
+const EXCLUDED_FROM_SELECT_ALL = new Set([
+  'me.weishu.kernelsu',
+  'com.rifsxd.ksunext',
+  'me.bmax.apatch',
+  'com.topjohnwu.magisk',
+  'io.github.vvb2060.magisk',
+  'org.lsposed.manager',
+  'io.github.lsposed.manager',
+  'org.meowcat.edxposed.manager'
+]);
+
+const CORE_GOOGLE = [
+  'com.google.android.gms',
+  'com.android.vending',
+  'com.google.android.gsf'
+];
+
+let installedApps = []; // [{ pkg, isSystem }]
+let targetMap = new Map(); // pkg -> '!' | '?' | ''
+let currentTab = 'selected';
+let rawMode = false;
+let renderLimit = 120;
 
 function toast(msg) {
   const el = document.getElementById('toast');
   el.textContent = msg;
   el.classList.add('show');
   clearTimeout(window._toastTimer);
-  window._toastTimer = setTimeout(() => el.classList.remove('show'), 2400);
+  window._toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
+}
+
+function getLocalTodayIso() {
+  const d = new Date();
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${y}-${m}-${day}`;
 }
 
 function toBase64(str) {
   return btoa(unescape(encodeURIComponent(str)));
+}
+
+function escHtml(s) {
+  return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 }
 
 function ksuExec(cmd) {
@@ -354,8 +527,221 @@ function ksuExec(cmd) {
   });
 }
 
+function markTargetDirty(dirty) {
+  document.getElementById('targetDirtyPill').style.display = dirty ? 'inline-flex' : 'none';
+}
+
+function parseTargetText(text) {
+  const map = new Map();
+  for (const raw of (text || '').split(/\r?\n/)) {
+    const line = raw.trim();
+    if (!line || line.startsWith('#')) continue;
+    let mode = '';
+    let pkg = line;
+    if (line.endsWith('!') || line.endsWith('?')) {
+      mode = line.slice(-1);
+      pkg = line.slice(0, -1).trim();
+    }
+    if (pkg) map.set(pkg, mode);
+  }
+  return map;
+}
+
+function serializeTargetMap() {
+  const lines = ['# Managed by RKP TrickyStore WebUI (! = generate, ? = leaf, blank = auto)'];
+  const entries = Array.from(targetMap.entries()).sort((a, b) => a[0].localeCompare(b[0]));
+  for (const [pkg, mode] of entries) {
+    lines.push(pkg + mode);
+  }
+  return lines.join('\n') + '\n';
+}
+
+function updateCounts() {
+  let usr = 0, sys = 0;
+  for (const a of installedApps) {
+    if (a.isSystem) sys++; else usr++;
+  }
+  document.getElementById('cntSelected').textContent = String(targetMap.size);
+  document.getElementById('cntUser').textContent = String(usr);
+  document.getElementById('cntSystem').textContent = String(sys);
+}
+
+function setAppTab(tab) {
+  currentTab = tab;
+  renderLimit = 120;
+  document.querySelectorAll('.tab').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+  renderAppList();
+}
+
+function renderAppList() {
+  const box = document.getElementById('appList');
+  const q = (document.getElementById('appSearch').value || '').trim().toLowerCase();
+  const knownSet = new Set(installedApps.map(a => a.pkg));
+
+  // Include selected packages even if not currently installed (e.g. from default target.txt)
+  let pool = installedApps.slice();
+  for (const pkg of targetMap.keys()) {
+    if (!knownSet.has(pkg)) {
+      pool.push({ pkg, isSystem: false, missing: true });
+    }
+  }
+
+  let filtered = pool.filter(a => {
+    const isSel = targetMap.has(a.pkg);
+    if (currentTab === 'selected' && !isSel) return false;
+    if (currentTab === 'user' && (a.isSystem || a.missing)) return false;
+    if (currentTab === 'system' && !a.isSystem) return false;
+    if (q && !a.pkg.toLowerCase().includes(q)) return false;
+    return true;
+  });
+
+  // Sort selected first, then alphabetical
+  filtered.sort((a, b) => {
+    const sa = targetMap.has(a.pkg) ? 0 : 1;
+    const sb = targetMap.has(b.pkg) ? 0 : 1;
+    if (sa !== sb) return sa - sb;
+    return a.pkg.localeCompare(b.pkg);
+  });
+
+  if (filtered.length === 0) {
+    box.innerHTML = `<div class="empty-note">${q ? 'No matching packages.' : 'No apps in this tab.'}</div>`;
+    return;
+  }
+
+  const slice = filtered.slice(0, renderLimit);
+  let html = '';
+  for (const a of slice) {
+    const sel = targetMap.has(a.pkg);
+    const mode = sel ? targetMap.get(a.pkg) : '!';
+    const modeCls = mode === '!' ? 'gen' : (mode === '?' ? 'leaf' : '');
+    const modeLbl = mode === '!' ? '! gen' : (mode === '?' ? '? leaf' : 'auto');
+    const tag = a.missing
+      ? '<span class="tag sys">NOT INSTALLED</span>'
+      : (a.isSystem ? '<span class="tag sys">SYS</span>' : '<span class="tag usr">USER</span>');
+    const safePkg = escHtml(a.pkg);
+    html += `
+      <div class="app-row">
+        <input type="checkbox" ${sel ? 'checked' : ''} onchange="toggleApp('${safePkg}', this.checked)">
+        <div class="app-meta" onclick="toggleApp('${safePkg}', ${!sel})">
+          <div class="app-pkg">${safePkg}</div>
+          ${tag}
+        </div>
+        ${sel ? `<button class="mode-btn ${modeCls}" onclick="cycleMode('${safePkg}')">${modeLbl}</button>` : ''}
+      </div>`;
+  }
+  if (filtered.length > slice.length) {
+    html += `<div class="empty-note"><button class="btn btn-ghost" onclick="showMoreApps()">Show more (${filtered.length - slice.length} remaining)</button></div>`;
+  }
+  box.innerHTML = html;
+}
+
+function showMoreApps() {
+  renderLimit += 250;
+  renderAppList();
+}
+
+function toggleApp(pkg, checked) {
+  if (checked) {
+    if (!targetMap.has(pkg)) targetMap.set(pkg, '!');
+  } else {
+    targetMap.delete(pkg);
+  }
+  document.getElementById('txtTarget').value = serializeTargetMap();
+  updateCounts();
+  markTargetDirty(true);
+  renderAppList();
+}
+
+function cycleMode(pkg) {
+  const cur = targetMap.get(pkg);
+  const next = cur === '!' ? '?' : (cur === '?' ? '' : '!');
+  targetMap.set(pkg, next);
+  document.getElementById('txtTarget').value = serializeTargetMap();
+  markTargetDirty(true);
+  renderAppList();
+}
+
+function addCoreGoogle() {
+  for (const pkg of CORE_GOOGLE) targetMap.set(pkg, '!');
+  document.getElementById('txtTarget').value = serializeTargetMap();
+  updateCounts();
+  markTargetDirty(true);
+  renderAppList();
+  toast('Added GMS, Play Store & GSF (!)');
+}
+
+function selectAllUserApps() {
+  let added = 0;
+  for (const a of installedApps) {
+    if (!a.isSystem && !EXCLUDED_FROM_SELECT_ALL.has(a.pkg)) {
+      if (!targetMap.has(a.pkg)) {
+        targetMap.set(a.pkg, '!');
+        added++;
+      }
+    }
+  }
+  document.getElementById('txtTarget').value = serializeTargetMap();
+  updateCounts();
+  markTargetDirty(true);
+  renderAppList();
+  toast(`Selected ${added} user app(s) (root/LSPosed excluded)`);
+}
+
+function toggleRawTarget() {
+  rawMode = !rawMode;
+  if (rawMode) {
+    document.getElementById('txtTarget').value = serializeTargetMap();
+    document.getElementById('pickerView').style.display = 'none';
+    document.getElementById('rawView').style.display = 'block';
+    document.getElementById('btnToggleRaw').textContent = 'App Picker';
+  } else {
+    targetMap = parseTargetText(document.getElementById('txtTarget').value);
+    updateCounts();
+    document.getElementById('rawView').style.display = 'none';
+    document.getElementById('pickerView').style.display = 'block';
+    document.getElementById('btnToggleRaw').textContent = 'Raw Editor';
+    renderAppList();
+  }
+}
+
+async function saveTarget() {
+  const content = rawMode ? document.getElementById('txtTarget').value : serializeTargetMap();
+  if (rawMode) {
+    targetMap = parseTargetText(content);
+    updateCounts();
+  }
+  const b64 = toBase64(content);
+  const res = await ksuExec(`mkdir -p "${CFGDIR}" && printf '%s' '${b64}' | base64 -d > "${CFGDIR}/target.txt"`);
+  if (res.errno === 0) {
+    markTargetDirty(false);
+    toast(`Saved target.txt (${targetMap.size} apps)`);
+  } else {
+    toast('Failed to save target.txt');
+  }
+}
+
+async function loadInstalledApps() {
+  const res = await ksuExec(
+    'pm list packages -3 2>/dev/null | sed "s/^package:/U|/"; pm list packages -s 2>/dev/null | sed "s/^package:/S|/"'
+  );
+  const seen = new Map();
+  for (const line of (res.stdout || '').split(/\r?\n/)) {
+    const t = line.trim();
+    if (t.length < 3 || t[1] !== '|') continue;
+    const isSystem = (t[0] === 'S');
+    const pkg = t.slice(2).trim();
+    if (pkg && !seen.has(pkg)) seen.set(pkg, isSystem);
+  }
+  installedApps = Array.from(seen.entries())
+    .map(([pkg, isSystem]) => ({ pkg, isSystem }))
+    .sort((a, b) => a.pkg.localeCompare(b.pkg));
+  updateCounts();
+  renderAppList();
+}
+
 async function refreshAll() {
   const banner = document.getElementById('envBanner');
+  document.getElementById('todayPreview').textContent = `Today: ${getLocalTodayIso()}`;
   try {
     // 1. Keybox JSON status
     const stRes = await ksuExec(`${RKP_CMD} status-json "${MODDIR}/bin/rkp_ta" "${CFGDIR}/keybox.xml"`);
@@ -374,8 +760,8 @@ async function refreshAll() {
       pill.textContent = 'EXPIRING SOON';
       pill.className = 'pill warn';
     } else if (info.state === 'valid') {
-      pill.textContent = 'CUSTOM / AOSP';
-      pill.className = 'pill warn';
+      pill.textContent = 'CUSTOM KEYBOX';
+      pill.className = 'pill ok';
     } else {
       pill.textContent = (info.state || 'MISSING').toUpperCase();
       pill.className = 'pill err';
@@ -405,12 +791,17 @@ async function refreshAll() {
     // 3. target.txt & security_patch.txt & rkp.log
     const tRes = await ksuExec(`cat "${CFGDIR}/target.txt" 2>/dev/null || true`);
     document.getElementById('txtTarget').value = tRes.stdout;
+    targetMap = parseTargetText(tRes.stdout);
+    markTargetDirty(false);
 
     const pRes = await ksuExec(`cat "${CFGDIR}/security_patch.txt" 2>/dev/null || true`);
     document.getElementById('txtPatch').value = pRes.stdout;
 
     const lRes = await ksuExec(`tail -n 30 "${CFGDIR}/rkp.log" 2>/dev/null || true`);
     document.getElementById('logBox').textContent = lRes.stdout.trim() || '(no logs yet)';
+
+    // 4. Installed packages (load once per session or on refresh)
+    await loadInstalledApps();
   } catch (err) {
     banner.textContent = err.message || String(err);
     banner.style.display = 'block';
@@ -444,6 +835,108 @@ async function generateRkp() {
   }
 }
 
+function triggerImportFile() {
+  const inp = document.getElementById('fileKeybox');
+  inp.value = '';
+  inp.click();
+}
+
+function onImportKeyboxFile(ev) {
+  const file = ev.target.files && ev.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = async () => {
+    const text = String(reader.result || '');
+    if (!text.includes('<AndroidAttestation') || !text.includes('BEGIN CERTIFICATE')) {
+      toast('Invalid keybox.xml (missing AndroidAttestation / cert)');
+      return;
+    }
+    const b64 = toBase64(text);
+    const cmd = [
+      `mkdir -p "${CFGDIR}"`,
+      `printf '%s' '${b64}' | base64 -d > "${CFGDIR}/.keybox.xml.tmp"`,
+      `chmod 600 "${CFGDIR}/.keybox.xml.tmp"`,
+      `mv -f "${CFGDIR}/.keybox.xml.tmp" "${CFGDIR}/keybox.xml"`,
+      `touch "${CFGDIR}/.manual_keybox"`
+    ].join(' && ');
+    const res = await ksuExec(cmd);
+    if (res.errno === 0) {
+      toast(`Imported ${file.name} (Manual Keybox protection ON)`);
+      await refreshAll();
+    } else {
+      toast('Import failed: ' + (res.stderr || res.errno));
+    }
+  };
+  reader.onerror = () => toast('Could not read file — try "From Download" button');
+  reader.readAsText(file);
+}
+
+async function scanDownloadKeyboxes() {
+  const picker = document.getElementById('dlPicker');
+  const list = document.getElementById('dlList');
+  picker.style.display = 'block';
+  list.innerHTML = '<div class="empty-note">Scanning /sdcard/Download...</div>';
+  const res = await ksuExec('DIR=/storage/emulated/0/Download; [ -d "$DIR" ] || DIR=/sdcard/Download; find "$DIR" -maxdepth 2 -type f -iname "*.xml" 2>/dev/null | sort -u | head -n 30');
+  const files = (res.stdout || '').split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+  if (files.length === 0) {
+    list.innerHTML = '<div class="empty-note">No .xml files found in /sdcard/Download.</div>';
+    return;
+  }
+  list.innerHTML = files.map(p => {
+    const name = p.split('/').pop();
+    const b64p = toBase64(p);
+    return `<div class="dl-item"><span>${escHtml(name)}</span><button class="btn btn-ok" style="padding:4px 9px;" onclick="importFromPath('${b64p}')">Import</button></div>`;
+  }).join('');
+}
+
+function closeDlPicker() {
+  document.getElementById('dlPicker').style.display = 'none';
+}
+
+async function importFromPath(pathB64) {
+  const cmd = [
+    `p=$(printf '%s' '${pathB64}' | base64 -d)`,
+    'grep -q "<AndroidAttestation" "$p" && grep -q "BEGIN CERTIFICATE" "$p"',
+    `mkdir -p "${CFGDIR}"`,
+    `cp -f "$p" "${CFGDIR}/.keybox.xml.tmp"`,
+    `chmod 600 "${CFGDIR}/.keybox.xml.tmp"`,
+    `mv -f "${CFGDIR}/.keybox.xml.tmp" "${CFGDIR}/keybox.xml"`,
+    `touch "${CFGDIR}/.manual_keybox"`
+  ].join(' && ');
+  const res = await ksuExec(cmd);
+  if (res.errno === 0) {
+    closeDlPicker();
+    toast('Imported keybox.xml (Manual Keybox protection ON)');
+    await refreshAll();
+  } else {
+    toast('Invalid XML or read failed');
+  }
+}
+
+async function deleteKeybox() {
+  if (!confirm('Delete /data/adb/tricky_store/keybox.xml?')) return;
+  const res = await ksuExec(`rm -f "${CFGDIR}/keybox.xml"`);
+  if (res.errno === 0) {
+    toast('Deleted keybox.xml');
+    await refreshAll();
+  } else {
+    toast('Failed to delete keybox.xml');
+  }
+}
+
+async function backupKeybox() {
+  const d = new Date();
+  const stamp = `${d.getFullYear()}${String(d.getMonth()+1).padStart(2,'0')}${String(d.getDate()).padStart(2,'0')}-${String(d.getHours()).padStart(2,'0')}${String(d.getMinutes()).padStart(2,'0')}`;
+  const out = `/sdcard/Download/keybox-backup-${stamp}.xml`;
+  const res = await ksuExec(`[ -f "${CFGDIR}/keybox.xml" ] && cp -f "${CFGDIR}/keybox.xml" "${out}"`);
+  toast(res.errno === 0 ? `Saved to Download/keybox-backup-${stamp}.xml` : 'No keybox.xml to backup');
+}
+
+async function restartGms() {
+  await ksuExec('am force-stop com.google.android.gms com.google.android.gms.unstable com.android.vending 2>/dev/null || true');
+  toast('Restarted Play Services & Play Store');
+}
+
 async function togglePropSpoof(enabled) {
   try {
     if (enabled) {
@@ -473,17 +966,6 @@ async function toggleManualKb(enabled) {
   }
 }
 
-async function saveTarget() {
-  const b64 = toBase64(document.getElementById('txtTarget').value);
-  const res = await ksuExec(`mkdir -p "${CFGDIR}" && printf '%s' '${b64}' | base64 -d > "${CFGDIR}/target.txt"`);
-  toast(res.errno === 0 ? 'Saved target.txt' : 'Failed to save target.txt');
-}
-
-function resetDefaultTarget() {
-  document.getElementById('txtTarget').value = DEFAULT_TARGET;
-  saveTarget();
-}
-
 async function savePatch() {
   const val = document.getElementById('txtPatch').value.trim();
   if (!val) {
@@ -495,8 +977,19 @@ async function savePatch() {
   toast(res.errno === 0 ? 'Saved security_patch.txt' : 'Failed to save security_patch.txt');
 }
 
-function setPatchProp() {
-  document.getElementById('txtPatch').value = 'all=prop\n';
+function setPatchToday() {
+  const today = getLocalTodayIso();
+  document.getElementById('txtPatch').value = `all=${today}\n`;
+  savePatch();
+}
+
+function setPatchDynamicToday() {
+  document.getElementById('txtPatch').value = 'all=YYYY-MM-DD\n';
+  savePatch();
+}
+
+function setPatchDeviceDefault() {
+  document.getElementById('txtPatch').value = 'all=device_default\n';
   savePatch();
 }
 

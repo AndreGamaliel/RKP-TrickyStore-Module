@@ -5,7 +5,7 @@ All-in-one **KernelSU-Next / KernelSU / APatch / Magisk** module that combines:
 1. **Qualcomm KeyMint TA CSR v2 RKP Provisioner** (`rkp_ta` + `rkp_provisioner.dex`) — automatically requests a real Google Remote Key Provisioning (RKP) hardware-backed attestation certificate chain from `remoteprovisioning.googleapis.com` and writes `/data/adb/tricky_store/keybox.xml`.
 2. **[TrickyStoreOSS v3.1.0](https://github.com/beakthoven/TrickyStoreOSS)** — open-source `keystore2` attestation interceptor that hot-reloads `keybox.xml` and signs hardware attestation chains for apps in `target.txt`.
 3. **Built-in Boot-State Property Spoofing** (`post-fs-data.sh`) — spoofs `ro.boot.verifiedbootstate=green`, `ro.boot.flash.locked=1`, `ro.boot.vbmeta.device_state=locked`, and related verified-boot props without requiring a separate prop-spoof module.
-4. **1-Click Action Button & KernelSU WebUI** — tap **Action** in your root manager or open the module **WebUI** to check certificate expiry, generate a fresh Google RKP keybox with 1 tap, edit `target.txt` / `security_patch.txt`, or toggle options.
+4. **1-Click Action Button & KernelSU WebUI** — tap **Action** in your root manager or open the module **WebUI** to check certificate expiry, **Generate / Import / Backup / Delete** `keybox.xml`, pick **User & System apps** visually for `target.txt`, set **Today / Dynamic Today** `security_patch.txt`, restart GMS/Play Store, or toggle options.
 
 ## Requirements
 
