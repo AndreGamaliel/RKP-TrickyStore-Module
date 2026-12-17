@@ -318,7 +318,7 @@
   <header>
     <div>
       <h1>RKP TrickyStore</h1>
-      <div class="sub">v1.1.0 &bull; TrickyStoreOSS v3.1.0 + Qualcomm RKP</div>
+      <div class="sub">v1.2.0 &bull; TrickyStoreOSS v3.1.0 + RKP + Manual PIF</div>
     </div>
     <button class="btn btn-ghost" id="btnRefresh" onclick="refreshAll()">Refresh</button>
   </header>
@@ -340,19 +340,20 @@
       <div class="k">Boot Props</div><div class="v" id="stProps">-</div>
     </div>
 
-    <button class="btn btn-primary" id="btnGenerate" onclick="generateRkp()">
-      Generate Google RKP Keybox
+    <button class="btn btn-primary" id="btnAction" onclick="runActionSetup()">
+      Run Setup (Keybox + PIF)
     </button>
 
     <input type="file" id="fileKeybox" accept=".xml,text/xml,application/xml,*/*" style="display:none" onchange="onImportKeyboxFile(event)">
     <div class="btn-grid-3">
-      <button class="btn btn-ghost" onclick="triggerImportFile()">Import XML</button>
+      <button class="btn btn-ghost" onclick="triggerImportFile()">Import Keybox</button>
       <button class="btn btn-ghost" onclick="scanDownloadKeyboxes()">From Download</button>
       <button class="btn btn-danger" onclick="deleteKeybox()">Delete Keybox</button>
     </div>
     <div class="btn-row">
-      <button class="btn btn-ghost" onclick="backupKeybox()">Backup to Download</button>
-      <button class="btn btn-ghost" onclick="restartGms()">Restart GMS &amp; Play Store</button>
+      <button class="btn btn-ghost" id="btnGenerate" onclick="forceGenerateRkp()">Force Generate RKP</button>
+      <button class="btn btn-ghost" onclick="backupKeybox()">Backup Keybox</button>
+      <button class="btn btn-ghost" onclick="restartGms()">Restart GMS</button>
     </div>
 
     <!-- Fallback /sdcard/Download/*.xml picker -->
@@ -365,6 +366,39 @@
     </div>
 
     <pre class="console" id="genOutput" style="display:none;"></pre>
+  </section>
+
+  <!-- Manual PIF (pif.json / pif.prop) -->
+  <section class="card">
+    <div class="card-head">
+      <span class="card-title">Manual PIF (pif.json / pif.prop)</span>
+      <span id="pifPill" class="pill warn">NONE</span>
+    </div>
+    <div class="kv-grid">
+      <div class="k">File</div><div class="v" id="pifFile">-</div>
+      <div class="k">Model</div><div class="v" id="pifModel">-</div>
+      <div class="k">Fingerprint</div><div class="v" id="pifFp">-</div>
+      <div class="k">Sec. Patch</div><div class="v" id="pifPatch">-</div>
+    </div>
+
+    <input type="file" id="filePif" accept=".json,.prop,.txt,application/json,text/plain,*/*" style="display:none" onchange="onImportPifFile(event)">
+    <div class="btn-grid-3" style="margin-top:10px;">
+      <button class="btn btn-ok" onclick="triggerImportPif()">Import PIF</button>
+      <button class="btn btn-ghost" onclick="scanDownloadPifs()">From Download</button>
+      <button class="btn btn-danger" onclick="deletePif()">Delete PIF</button>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-ghost" onclick="applyPifNow()">Apply PIF Now</button>
+      <button class="btn btn-ghost" onclick="syncPatchFromPif()">Sync Security Patch</button>
+    </div>
+
+    <div class="dl-picker" id="pifDlPicker">
+      <div class="card-head" style="margin-bottom:6px;">
+        <span class="card-title">JSON / PROP Files in Download</span>
+        <button class="btn btn-ghost" style="padding:3px 8px;" onclick="closePifDlPicker()">Close</button>
+      </div>
+      <div id="pifDlList"></div>
+    </div>
   </section>
 
   <!-- Settings Toggles -->
@@ -384,8 +418,18 @@
     </div>
     <div class="toggle-row">
       <div>
+        <div class="toggle-label">Apply Imported PIF via resetprop</div>
+        <div class="toggle-desc">Applies imported pif.json / pif.prop at boot &amp; on Action</div>
+      </div>
+      <label class="switch">
+        <input type="checkbox" id="chkPifResetprop" onchange="togglePifResetprop(this.checked)">
+        <span class="slider"></span>
+      </label>
+    </div>
+    <div class="toggle-row">
+      <div>
         <div class="toggle-label">Protect Manual Keybox</div>
-        <div class="toggle-desc">Pause 6-hour auto RKP renewal (.manual_keybox)</div>
+        <div class="toggle-desc">Skip RKP generation on Action &amp; 6h auto-renew (.manual_keybox)</div>
       </div>
       <label class="switch">
         <input type="checkbox" id="chkManualKb" onchange="toggleManualKb(this.checked)">
@@ -779,14 +823,19 @@ async function refreshAll() {
       'lk=$(getprop ro.boot.flash.locked)',
       'np=$([ -f /data/adb/tricky_store/.no_prop_spoof ] && echo 1 || echo 0)',
       'mk=$([ -f /data/adb/tricky_store/.manual_keybox ] && echo 1 || echo 0)',
-      'printf "%s|%s|%s|%s|%s" "$pid" "$vb" "$lk" "$np" "$mk"'
+      'nr=$([ -f /data/adb/tricky_store/.no_pif_resetprop ] && echo 1 || echo 0)',
+      'printf "%s|%s|%s|%s|%s|%s" "$pid" "$vb" "$lk" "$np" "$mk" "$nr"'
     ].join('; ');
     const sysRes = await ksuExec(sysCmd);
-    const [pid, vb, lk, np, mk] = (sysRes.stdout || '').trim().split('|');
+    const [pid, vb, lk, np, mk, nr] = (sysRes.stdout || '').trim().split('|');
     document.getElementById('stDaemon').textContent = pid ? `Running (PID ${pid})` : 'Stopped';
     document.getElementById('stProps').textContent = `boot=${vb || '?'} locked=${lk || '?'}`;
     document.getElementById('chkPropSpoof').checked = (np !== '1');
     document.getElementById('chkManualKb').checked = (mk === '1');
+    document.getElementById('chkPifResetprop').checked = (nr !== '1');
+
+    // 2b. Imported PIF info
+    await refreshPifCard();
 
     // 3. target.txt & security_patch.txt & rkp.log
     const tRes = await ksuExec(`cat "${CFGDIR}/target.txt" 2>/dev/null || true`);
@@ -810,28 +859,217 @@ async function refreshAll() {
   }
 }
 
-async function generateRkp() {
-  const btn = document.getElementById('btnGenerate');
+let currentPifPatch = '';
+
+function parsePifFields(text) {
+  const out = { model: '', fp: '', patch: '' };
+  if (!text) return out;
+  try {
+    const j = JSON.parse(text);
+    out.model = j.MODEL || j.DEVICE || '';
+    out.fp = j.FINGERPRINT || '';
+    out.patch = j.SECURITY_PATCH || '';
+    return out;
+  } catch (_) {}
+  for (const raw of text.split(/\r?\n/)) {
+    const line = raw.trim();
+    if (!line || line.startsWith('#')) continue;
+    const eq = line.indexOf('=');
+    if (eq < 1) continue;
+    const k = line.slice(0, eq).trim();
+    const v = line.slice(eq + 1).trim().replace(/^"|"$/g, '');
+    if (k === 'MODEL' && !out.model) out.model = v;
+    if (k === 'DEVICE' && !out.model) out.model = v;
+    if (k === 'FINGERPRINT') out.fp = v;
+    if (k === 'SECURITY_PATCH') out.patch = v;
+  }
+  return out;
+}
+
+async function refreshPifCard() {
+  const res = await ksuExec(
+    `if [ -f "${CFGDIR}/pif.json" ]; then echo "FILE:pif.json"; cat "${CFGDIR}/pif.json"; `
+    + `elif [ -f "${CFGDIR}/pif.prop" ]; then echo "FILE:pif.prop"; cat "${CFGDIR}/pif.prop"; fi`
+  );
+  const raw = (res.stdout || '').trim();
+  const pill = document.getElementById('pifPill');
+  if (!raw.startsWith('FILE:')) {
+    currentPifPatch = '';
+    pill.textContent = 'NONE';
+    pill.className = 'pill warn';
+    document.getElementById('pifFile').textContent = '(none)';
+    document.getElementById('pifModel').textContent = '-';
+    document.getElementById('pifFp').textContent = '-';
+    document.getElementById('pifPatch').textContent = '-';
+    return;
+  }
+  const nl = raw.indexOf('\n');
+  const fname = (nl >= 0 ? raw.slice(5, nl) : raw.slice(5)).trim();
+  const body = nl >= 0 ? raw.slice(nl + 1) : '';
+  const f = parsePifFields(body);
+  currentPifPatch = f.patch || '';
+  pill.textContent = 'IMPORTED';
+  pill.className = 'pill ok';
+  document.getElementById('pifFile').textContent = fname;
+  document.getElementById('pifModel').textContent = f.model || '-';
+  document.getElementById('pifFp').textContent = f.fp || '-';
+  document.getElementById('pifPatch').textContent = f.patch || '-';
+}
+
+function triggerImportPif() {
+  const inp = document.getElementById('filePif');
+  inp.value = '';
+  inp.click();
+}
+
+function onImportPifFile(ev) {
+  const file = ev.target.files && ev.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = async () => {
+    const text = String(reader.result || '').trim();
+    if (!/FINGERPRINT|MODEL|DEVICE/i.test(text)) {
+      toast('Invalid PIF file (missing FINGERPRINT / MODEL / DEVICE)');
+      return;
+    }
+    const isJson = text.startsWith('{') || file.name.toLowerCase().endsWith('.json');
+    const dst = isJson ? `${CFGDIR}/pif.json` : `${CFGDIR}/pif.prop`;
+    const other = isJson ? `${CFGDIR}/pif.prop` : `${CFGDIR}/pif.json`;
+    const b64 = toBase64(text + '\n');
+    const cmd = [
+      `mkdir -p "${CFGDIR}"`,
+      `rm -f "${other}"`,
+      `printf '%s' '${b64}' | base64 -d > "${dst}"`,
+      `sh "${MODDIR}/apply_pif.sh"`
+    ].join(' && ');
+    const res = await ksuExec(cmd);
+    if (res.errno === 0) {
+      toast(`Imported ${file.name} & applied`);
+      await refreshAll();
+    } else {
+      toast('Failed to import PIF');
+    }
+  };
+  reader.onerror = () => toast('Could not read file — try "From Download"');
+  reader.readAsText(file);
+}
+
+async function scanDownloadPifs() {
+  const picker = document.getElementById('pifDlPicker');
+  const list = document.getElementById('pifDlList');
+  picker.style.display = 'block';
+  list.innerHTML = '<div class="empty-note">Scanning Download for .json / .prop...</div>';
+  const res = await ksuExec('DIR=/storage/emulated/0/Download; [ -d "$DIR" ] || DIR=/sdcard/Download; find "$DIR" -maxdepth 2 -type f \\( -iname "*.json" -o -iname "*.prop" \\) 2>/dev/null | sort -u | head -n 30');
+  const files = (res.stdout || '').split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+  if (files.length === 0) {
+    list.innerHTML = '<div class="empty-note">No .json or .prop files found in Download.</div>';
+    return;
+  }
+  list.innerHTML = files.map(p => {
+    const name = p.split('/').pop();
+    const b64p = toBase64(p);
+    return `<div class="dl-item"><span>${escHtml(name)}</span><button class="btn btn-ok" style="padding:4px 9px;" onclick="importPifFromPath('${b64p}')">Import</button></div>`;
+  }).join('');
+}
+
+function closePifDlPicker() {
+  document.getElementById('pifDlPicker').style.display = 'none';
+}
+
+async function importPifFromPath(pathB64) {
+  const cmd = [
+    `p=$(printf '%s' '${pathB64}' | base64 -d)`,
+    'grep -qiE "FINGERPRINT|MODEL|DEVICE" "$p"',
+    `mkdir -p "${CFGDIR}"`,
+    `case "$p" in *.json|*.JSON) rm -f "${CFGDIR}/pif.prop" && cp -f "$p" "${CFGDIR}/pif.json" ;; *) rm -f "${CFGDIR}/pif.json" && cp -f "$p" "${CFGDIR}/pif.prop" ;; esac`,
+    `sh "${MODDIR}/apply_pif.sh"`
+  ].join(' && ');
+  const res = await ksuExec(cmd);
+  if (res.errno === 0) {
+    closePifDlPicker();
+    toast('Imported PIF & applied (reboot once for Zygote Build.*)');
+    await refreshAll();
+  } else {
+    toast('Invalid PIF file or read failed');
+  }
+}
+
+async function applyPifNow() {
+  const res = await ksuExec(`[ -f "${CFGDIR}/pif.json" -o -f "${CFGDIR}/pif.prop" ] && sh "${MODDIR}/apply_pif.sh" && am force-stop com.google.android.gms com.google.android.gms.unstable com.android.vending 2>/dev/null || true`);
+  toast(res.errno === 0 ? 'Applied imported PIF & restarted GMS' : 'No imported PIF found');
+}
+
+async function syncPatchFromPif() {
+  if (!currentPifPatch) {
+    toast('Imported PIF has no SECURITY_PATCH field');
+    return;
+  }
+  document.getElementById('txtPatch').value = `all=${currentPifPatch}\n`;
+  await savePatch();
+}
+
+async function deletePif() {
+  if (!confirm('Delete imported PIF (pif.json / pif.prop)?')) return;
+  await ksuExec(`rm -f "${CFGDIR}/pif.json" "${CFGDIR}/pif.prop"`);
+  toast('Deleted imported PIF (reboot to restore stock props)');
+  await refreshAll();
+}
+
+async function togglePifResetprop(enabled) {
+  if (enabled) {
+    await ksuExec(`rm -f "${CFGDIR}/.no_pif_resetprop" && sh "${MODDIR}/apply_pif.sh"`);
+    toast('PIF resetprop enabled');
+  } else {
+    await ksuExec(`touch "${CFGDIR}/.no_pif_resetprop"`);
+    toast('PIF resetprop disabled (reboot to restore)');
+  }
+}
+
+async function runActionSetup() {
+  const btn = document.getElementById('btnAction');
   const out = document.getElementById('genOutput');
   btn.disabled = true;
-  btn.textContent = 'Generating Google RKP Keybox...';
+  btn.textContent = 'Running Setup (Keybox + PIF)...';
   out.style.display = 'block';
-  out.textContent = 'Contacting Qualcomm KeyMint TA & Google RKP servers...';
+  out.textContent = 'Applying keybox, imported PIF & boot props...';
   try {
     const res = await ksuExec(`sh "${MODDIR}/action.sh"`);
     out.textContent = (res.stdout + (res.stderr ? '\n' + res.stderr : '')).trim();
-    if (res.errno === 0) {
-      toast('RKP Keybox generated!');
-    } else {
-      toast(`Failed (exit ${res.errno})`);
-    }
+    toast(res.errno === 0 ? 'Setup complete!' : `Finished (exit ${res.errno})`);
     await refreshAll();
   } catch (err) {
     out.textContent = String(err);
     toast('Error running action.sh');
   } finally {
     btn.disabled = false;
-    btn.textContent = 'Generate Google RKP Keybox';
+    btn.textContent = 'Run Setup (Keybox + PIF)';
+  }
+}
+
+async function forceGenerateRkp() {
+  const btn = document.getElementById('btnGenerate');
+  const out = document.getElementById('genOutput');
+  btn.disabled = true;
+  btn.textContent = 'Generating RKP...';
+  out.style.display = 'block';
+  out.textContent = 'Contacting Qualcomm KeyMint TA & Google RKP servers...';
+  try {
+    await ksuExec(`rm -f "${CFGDIR}/.manual_keybox"`);
+    const res = await ksuExec(`${RKP_CMD} force "${MODDIR}/bin/rkp_ta" "${CFGDIR}/keybox.xml"`);
+    out.textContent = (res.stdout + (res.stderr ? '\n' + res.stderr : '')).trim();
+    if (res.errno === 0) {
+      await ksuExec(`rm -f "${CFGDIR}/.rkp_ta_rejected"`);
+      toast('Google RKP Keybox generated!');
+    } else {
+      toast(`RKP failed (exit ${res.errno})`);
+    }
+    await refreshAll();
+  } catch (err) {
+    out.textContent = String(err);
+    toast('Error running RkpProvisioner');
+  } finally {
+    btn.disabled = false;
+    btn.textContent = 'Force Generate RKP';
   }
 }
 

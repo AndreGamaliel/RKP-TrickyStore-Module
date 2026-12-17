@@ -56,7 +56,7 @@ done
 
 # --- Core Module Files ---
 ui_print "- Extracting core module files"
-for file in customize.sh module.prop post-fs-data.sh service.sh action.sh sepolicy.rule daemon rkp_provisioner.dex LICENSE; do
+for file in customize.sh module.prop post-fs-data.sh service.sh action.sh apply_pif.sh sepolicy.rule daemon rkp_provisioner.dex LICENSE; do
   install_file "$file" "$MODPATH"
 done
 
@@ -68,7 +68,7 @@ else
   abort "! Neither service.apk nor classes.dex found"
 fi
 
-chmod 755 "$MODPATH/daemon" "$MODPATH/action.sh" "$MODPATH/post-fs-data.sh" "$MODPATH/service.sh"
+chmod 755 "$MODPATH/daemon" "$MODPATH/action.sh" "$MODPATH/apply_pif.sh" "$MODPATH/post-fs-data.sh" "$MODPATH/service.sh"
 ui_print ""
 
 # --- TrickyStoreOSS Native Libraries ---

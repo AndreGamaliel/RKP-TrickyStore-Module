@@ -83,6 +83,7 @@ jobs:
           cp -f module/post-fs-data.sh  build/stage/post-fs-data.sh
           cp -f module/service.sh       build/stage/service.sh
           cp -f module/action.sh        build/stage/action.sh
+          cp -f module/apply_pif.sh     build/stage/apply_pif.sh
           cp -f module/target.txt       build/stage/target.txt
           cp -f LICENSE                 build/stage/LICENSE
 
@@ -94,11 +95,12 @@ jobs:
           chmod 755 build/stage/bin/rkp_ta \
                     build/stage/daemon \
                     build/stage/action.sh \
+                    build/stage/apply_pif.sh \
                     build/stage/post-fs-data.sh \
                     build/stage/service.sh
 
           # Validate all shell scripts before zipping
-          for s in customize.sh post-fs-data.sh service.sh action.sh daemon; do
+          for s in customize.sh post-fs-data.sh service.sh action.sh apply_pif.sh daemon; do
             sh -n "build/stage/$s"
           done
 

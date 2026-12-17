@@ -118,12 +118,17 @@ public final class RkpProvisioner {
     }
 
     private static void runAuto(String rkpTaPath, File keyboxFile) throws Exception {
-        File manualFlag = new File(keyboxFile.getParentFile(), ".manual_keybox");
+        File manualFlag = new File(keyboxFile.getAbsoluteFile().getParentFile(), ".manual_keybox");
         if (manualFlag.exists()) {
             System.out.println("RKP auto: .manual_keybox flag present, skipping.");
             return;
         }
         KeyboxInfo info = inspectKeybox(keyboxFile);
+        if (info.exists && info.certCount > 0 && !info.deviceId.isEmpty()
+                && !"sw".equals(info.deviceId) && !DEVICE_ID.equals(info.deviceId)) {
+            System.out.println("RKP auto: custom/manual keybox detected (DeviceID=" + info.deviceId + "), skipping.");
+            return;
+        }
         if (info.exists && info.certCount > 0 && DEVICE_ID.equals(info.deviceId) && info.remainingMs > RENEW_WINDOW_MS) {
             long hours = info.remainingMs / 3600_000L;
             System.out.println("RKP auto: keybox still valid (" + hours + "h remaining), skipping.");

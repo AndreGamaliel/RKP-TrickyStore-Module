@@ -1,6 +1,6 @@
 id=tricky_store
 name=RKP TrickyStore All-in-One
-version=v1.1.0
-versionCode=110
+version=v1.2.0
+versionCode=120
 author=AndreGamaliel (Yasvara rkp_ta + TrickyStoreOSS v3.1.0)
-description=All-in-one Qualcomm RKP CSR v2 auto-keybox provisioner + TrickyStoreOSS v3.1.0 + boot-state prop spoof + full KSU WebUI (Generate/Import/Backup/Delete keybox, User/System app picker, Today security patch).
+description=All-in-one TrickyStoreOSS v3.1.0 + Qualcomm RKP CSR v2 + manual keybox & manual PIF importer + boot-state prop spoof + full KSU WebUI. No auto-PIF fetcher or PlayIntegrityFork bundled.
